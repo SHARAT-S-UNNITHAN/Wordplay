@@ -1,0 +1,31 @@
+Wordplay (HackSmarter Labs) — Redacted Evidence: WordPress Enumeration
+=======================================================================
+
+URL: http://lklinux1.local
+Source: lab console transcript, sanitized for public release.
+
+$ wpscan --url http://lklinux1.local --enumerate u
+[+] WordPress version 6.9.4 identified
+[+] WordPress theme in use: twentytwentyfive
+[+] Users found: admin, john
+
+$ curl -s -c /tmp/wp.cookies \
+    -d "log=john&pwd=john&wp-submit=Log+In&testcookie=1" \
+    http://lklinux1.local/wp-login.php -o /dev/null
+$ grep -c wordpress_logged_in /tmp/wp.cookies
+1
+[+] Authenticated as john (non-administrator)
+Note: cookie values intentionally omitted.
+
+$ wpscan --url http://lklinux1.local --enumerate ap --plugins-detection aggressive
+[+] post-slides
+ | Version: 1.0.1 (80% confidence)
+ | [!] Title: Post Slides <= 1.0.1 - Local File Inclusion
+ |     References: CVE-2025-15491
+
+Notes
+-----
+- john:john authenticates but is not an administrator.
+- post-slides 1.0.1 exposes an unvalidated shortcode `skin` parameter
+  (CVE-2025-15491) that is passed to PHP include with `.php` appended.
+- WordPress credentials/cookies are session material and are not published.

@@ -1,0 +1,29 @@
+Wordplay (HackSmarter Labs) — Answers
+=====================================
+
+Q: What is the root flag?
+A: 507e9603008398a10fbf4474dd769d5a
+Source: /root/root.txt read as root via the passwordless sudo entry
+`(root) NOPASSWD: /usr/bin/ansible-playbook` on the target host
+`lklinux1.local` (10.0.18.156). A localhost Ansible playbook ran
+`cat /root/root.txt` and printed the value in `flag.stdout_lines`.
+Note: This is the required lab answer. Private keys, password hashes,
+session cookies, reverse-shell addresses and raw engagement artifacts
+are not published.
+
+
+
+Attack chain summary:
+1. Full port scan finds SSH (22), HTTP (80), rpcbind (111) and NFS (2049) on 10.0.18.156.
+2. Apache serves a WordPress site ("The Wired"); add `10.0.18.156 lklinux1.local` to /etc/hosts.
+3. wpscan enumerates users `admin` and `john`; weak credentials `john:john` authenticate (non-admin).
+4. wpscan finds plugin `post-slides 1.0.1`, vulnerable to LFI (CVE-2025-15491) via the `skin` shortcode parameter.
+5. showmount -e reveals `/var/nfs/documents *` exported world-writable (`drwxrwxrwx`).
+6. Mount the NFS share and plant `shell.php` + `bash.sh` (reverse-shell IP redacted).
+7. A WordPress page containing `[post-slides skin="../../../../var/nfs/documents/shell"]`
+   includes the PHP shell and connects back as `www-data`.
+8. getcap -r / reveals `/usr/bin/gawk cap_dac_read_search=ep` (arbitrary file read).
+9. gawk's `getline` reads `/home/martin/.ssh/id_rsa`; SSH as `martin` using the key.
+10. `sudo -l` shows `(root) NOPASSWD: /usr/bin/ansible-playbook`.
+11. Run a localhost playbook as root that reads `/root/root.txt`.
+12. Root flag: 507e9603008398a10fbf4474dd769d5a

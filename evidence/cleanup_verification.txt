@@ -1,0 +1,27 @@
+Wordplay (HackSmarter Labs) — Redacted Evidence: Cleanup Verification
+=====================================================================
+
+Source: lab console transcript, sanitized for public release.
+
+$ ls -la /tmp/wordplay-nfs/
+drwxrwxrwx 2 nobody nogroup   4096 May 19  2026 .
+-rw-rw-r-- 1 shrdx  shrdx   296436 May 19  2026 Employee Handbook.pdf
+-rw-rw-r-- 1 shrdx  shrdx   278085 May 19  2026 Internal News.pdf
+# shell.php and bash.sh no longer present
+
+$ sudo umount /tmp/wordplay-nfs && sudo rmdir /tmp/wordplay-nfs
+# NFS mount removed on attacker host
+
+# On target (as root):
+# no leftover escalation account / no `toor` entry in /etc/passwd
+$ grep -n 'toor' /etc/passwd || true
+(no output)
+
+# Attacker scratch cleanup:
+$ rm -f /tmp/read_flag.yml /tmp/wp.cookies /tmp/shortcode.txt martin_key
+
+Notes
+-----
+- Uploaded PHP/bash shell files removed from the NFS share.
+- Temporary attacker scratch files and captured private key removed.
+- No persistent backdoor or listener left running.

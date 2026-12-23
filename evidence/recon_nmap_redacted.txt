@@ -1,0 +1,30 @@
+Wordplay (HackSmarter Labs) — Redacted Evidence: Reconnaissance
+================================================================
+
+Target: 10.0.18.156 (lklinux1.local)
+Source: lab console transcript, sanitized for public release.
+
+$ nmap -Pn -n -p- --open -sV --version-light 10.0.18.156
+Starting Nmap 7.95 ( https://nmap.org )
+Nmap scan report for 10.0.18.156
+Host is up (0.012s latency).
+Not shown: 65531 closed tcp ports (reset)
+
+PORT     STATE SERVICE VERSION
+22/tcp   open  ssh      OpenSSH 10.2p1 Ubuntu 2ubuntu3.2 (Ubuntu Linux; protocol 2.0)
+80/tcp   open  http     Apache httpd 2.4.66 ((Ubuntu))
+111/tcp  open  rpcbind  2-4 (RPC #100000)
+2049/tcp open  nfs      3-4 (RPC #100003)
+
+Service Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel
+
+$ sudo sh -c 'echo "10.0.18.156 lklinux1.local" >> /etc/hosts'
+$ getent hosts lklinux1.local
+10.0.18.156     lklinux1.local
+
+Notes
+-----
+- SSH exposed for later lateral movement as martin.
+- HTTP serves a WordPress site ("The Wired").
+- rpcbind + NFS exposed; exports enumerated with showmount.
+- No VPN/tunnel addresses are published in this evidence file.

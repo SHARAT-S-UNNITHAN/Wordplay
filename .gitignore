@@ -1,0 +1,36 @@
+# Secrets and private engagement artifacts — never commit
+/private/
+*.key
+*.pem
+*.ppk
+id_rsa
+id_ed25519
+*_key
+*.pfx
+*.p12
+*.ccache
+*.kirbi
+*.hash
+*.pot
+*.zip
+
+# Raw captures, shells and session material
+*_raw.txt
+*_redacted_raw.txt
+shell.php
+bash.sh
+*.cook*
+wp.cookies
+cookies.txt
+*.log
+*.pcap
+*.pcapng
+
+# Local scratch and editor/OS files
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+*.swp
+.idea/
+.vscode/
